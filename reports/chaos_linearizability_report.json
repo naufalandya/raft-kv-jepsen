@@ -1,0 +1,246 @@
+{
+  "generated_at": "2026-12-25T20:38:47Z",
+  "seed": 42,
+  "total_duration_ms": 1801,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "name": "normal-quorum-commit",
+      "description": "5-node healthy quorum under concurrent Put/Get/CAS workload across 4 clients",
+      "passed": true,
+      "duration_ms": 97,
+      "ops_attempted": 60,
+      "ops_succeeded": 60,
+      "ops_rejected_or_timed_out": 0,
+      "linearizable": true,
+      "linearizability_checked_states": 415,
+      "linearizability_summary": "LINEARIZABLE (60 ops across 4 keys, 415 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 1,
+        "observed_leader_changes": 1
+      },
+      "network": {
+        "sent": 228,
+        "delivered": 228,
+        "dropped_partition": 0,
+        "dropped_loss": 0,
+        "dropped_crash": 0,
+        "delayed": 0
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 0,
+        "snapshots_sent": 0,
+        "snapshots_installed": 0,
+        "read_index_confirmed": 20,
+        "read_index_rejected": 0,
+        "max_term": 1,
+        "max_commit_index": 41
+      },
+      "notes": "Baseline quorum replication, ReadIndex reads, and atomic CAS under zero injected faults."
+    },
+    {
+      "name": "leader-crash-failover",
+      "description": "Hard-crash active leader mid-workload, verify automatic failover, client dedup, and restart catch-up",
+      "passed": true,
+      "duration_ms": 189,
+      "ops_attempted": 38,
+      "ops_succeeded": 38,
+      "ops_rejected_or_timed_out": 0,
+      "linearizable": true,
+      "linearizability_checked_states": 461,
+      "linearizability_summary": "LINEARIZABLE (38 ops across 2 keys, 461 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 2,
+        "observed_leader_changes": 2
+      },
+      "network": {
+        "sent": 169,
+        "delivered": 139,
+        "dropped_partition": 0,
+        "dropped_loss": 0,
+        "dropped_crash": 30,
+        "delayed": 0
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 0,
+        "snapshots_sent": 0,
+        "snapshots_installed": 0,
+        "read_index_confirmed": 13,
+        "read_index_rejected": 0,
+        "max_term": 2,
+        "max_commit_index": 22
+      },
+      "notes": "Leader 3 (term 1) crashed mid-replication; node 0 elected in term 2; crashed node restarted and converged."
+    },
+    {
+      "name": "minority-partition-readindex",
+      "description": "Isolate leader (1 vs 4), prove ReadIndex rejects stale reads while unsafe local reads violate linearizability",
+      "passed": true,
+      "duration_ms": 496,
+      "ops_attempted": 5,
+      "ops_succeeded": 4,
+      "ops_rejected_or_timed_out": 1,
+      "linearizable": true,
+      "linearizability_checked_states": 4,
+      "linearizability_summary": "LINEARIZABLE (4 ops across 1 keys, 4 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 2,
+        "observed_leader_changes": 2
+      },
+      "network": {
+        "sent": 237,
+        "delivered": 79,
+        "dropped_partition": 158,
+        "dropped_loss": 0,
+        "dropped_crash": 0,
+        "delayed": 0
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 0,
+        "snapshots_sent": 0,
+        "snapshots_installed": 0,
+        "read_index_confirmed": 1,
+        "read_index_rejected": 1,
+        "max_term": 2,
+        "max_commit_index": 5
+      },
+      "stale_read_contrast_proof": {
+        "old_leader_id": 1,
+        "new_leader_id": 0,
+        "committed_value_on_majority": "v3",
+        "readindex_rejected_old_leader_read": true,
+        "readindex_error": "raft: quorum confirmation failed",
+        "unsafe_local_read_returned": "v1",
+        "unsafe_history_linearizable": false,
+        "detected_violation": "key \"config:version\": linearizability violation after 3/4 ops; earliest-returning op #4 (GET -\u003e \"v1\") cannot match reachable register state \"v3\""
+      },
+      "notes": "Deposed leader 1 rejected ReadIndex read (raft: quorum confirmation failed); unsafe local read returned stale \"v1\" and was flagged non-linearizable."
+    },
+    {
+      "name": "asymmetric-partition-heal",
+      "description": "Split 2-vs-3 + asymmetric edges causing uncommitted log divergence on minority leader, then heal \u0026 repair",
+      "passed": true,
+      "duration_ms": 577,
+      "ops_attempted": 21,
+      "ops_succeeded": 17,
+      "ops_rejected_or_timed_out": 4,
+      "linearizable": true,
+      "linearizability_checked_states": 17,
+      "linearizability_summary": "LINEARIZABLE (21 ops across 5 keys, 17 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 2,
+        "observed_leader_changes": 2
+      },
+      "network": {
+        "sent": 276,
+        "delivered": 105,
+        "dropped_partition": 171,
+        "dropped_loss": 0,
+        "dropped_crash": 0,
+        "delayed": 0
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 0,
+        "snapshots_sent": 0,
+        "snapshots_installed": 0,
+        "read_index_confirmed": 5,
+        "read_index_rejected": 0,
+        "max_term": 3,
+        "max_commit_index": 14
+      },
+      "notes": "Asymmetric split isolated [0 1] from majority [2 3 4]; uncommitted entries on node 0 were truncated on heal."
+    },
+    {
+      "name": "packet-loss-storm",
+      "description": "20% packet loss + 3-15ms jitter/reordering under concurrent Put/Get/CAS load",
+      "passed": true,
+      "duration_ms": 345,
+      "ops_attempted": 40,
+      "ops_succeeded": 40,
+      "ops_rejected_or_timed_out": 0,
+      "linearizable": true,
+      "linearizability_checked_states": 40,
+      "linearizability_summary": "LINEARIZABLE (40 ops across 3 keys, 40 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 1,
+        "observed_leader_changes": 1
+      },
+      "network": {
+        "sent": 204,
+        "delivered": 138,
+        "dropped_partition": 0,
+        "dropped_loss": 53,
+        "dropped_crash": 0,
+        "delayed": 160
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 0,
+        "snapshots_sent": 0,
+        "snapshots_installed": 0,
+        "read_index_confirmed": 12,
+        "read_index_rejected": 0,
+        "max_term": 1,
+        "max_commit_index": 29
+      },
+      "notes": "Survived 20% packet loss (53 packets dropped, 160 delayed) with 40/40 ops succeeding linearly."
+    },
+    {
+      "name": "snapshot-compaction-catchup",
+      "description": "Compact leader log while follower is partitioned, then heal and catch up via InstallSnapshot RPC",
+      "passed": true,
+      "duration_ms": 96,
+      "ops_attempted": 37,
+      "ops_succeeded": 37,
+      "ops_rejected_or_timed_out": 0,
+      "linearizable": true,
+      "linearizability_checked_states": 37,
+      "linearizability_summary": "LINEARIZABLE (37 ops across 4 keys, 37 states explored)",
+      "invariants": {
+        "election_safety_ok": true,
+        "log_matching_ok": true,
+        "state_convergence_ok": true,
+        "observed_terms": 1,
+        "observed_leader_changes": 1
+      },
+      "network": {
+        "sent": 160,
+        "delivered": 128,
+        "dropped_partition": 32,
+        "dropped_loss": 0,
+        "dropped_crash": 0,
+        "delayed": 0
+      },
+      "metrics": {
+        "dedup_hits": 0,
+        "snapshots_taken": 16,
+        "snapshots_sent": 1,
+        "snapshots_installed": 1,
+        "read_index_confirmed": 4,
+        "read_index_rejected": 0,
+        "max_term": 1,
+        "max_commit_index": 34
+      },
+      "notes": "Follower 3 installed 1 snapshot(s) (baseIndex=32) and converged identically after log compaction."
+    }
+  ]
+}
